@@ -1,0 +1,47 @@
+﻿node : render tier: 30 screenshots in D:\MG World\2026\Web_Development\Full_Stack\Graphic 
+Market\frontend\pern-frontend\.hallmark\shots (1280x800, 1440x900, 1920x1080 folds; 1440 and 375 full pages)
+At line:1 char:243
++ ... -frontend"; node "C:\Users\lenovo\.agents\skills\hallmark\scripts\slo ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (render tier: 30...375 full pages):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+src\index.css
+  REFLEX 1 :14 display font "poppins" (--font-display) | fix: Pick a display face from the typography catalog
+  WARN 29 :185 glass panel: backdrop-filter blur over a translucent white on .glass | fix: Solid or grained surface; elevation by lightness
+  WARN 29 :192 glass panel: backdrop-filter blur over a translucent white on .glass-soft
+  WARN F24 :184 a hairline border under a wide soft shadow on .glass | fix: Commit to one: a defined edge, or elevation by shadow
+http://localhost:5173/pricing
+  REFLEX 44c :1 [1440px] hero ends at 273px of a 900px screen | fix: Fill the first screen with the visual or the headline, not with copy
+  REFLEX 79 :1 [1440px] 485px of nothing between the hero's last content (y 273) and the next section | fix: Centre the content in the screen and grow the visual or the head (layout.md ┬º 6); never fill it with copy
+  WARN 77 :1 [1440px] 2 sections, hero and footer included | fix: A landing strip, not a page: six to nine sections, five on a thin prompt (layout.md ┬º 3)
+http://localhost:5173/products
+  REFLEX 44c :1 [1440px] hero ends at 65px of a 900px screen
+  WARN 77 :1 [1440px] 2 sections, hero and footer included
+http://localhost:5173/products/6
+  REFLEX 44c :1 [1440px] hero ends at 65px of a 900px screen
+  WARN 77 :1 [1440px] 2 sections, hero and footer included
+src\pages\admin\AdminProductsPage.jsx
+  WARN 28a :166 lazy-loaded first image (likely LCP) | fix: fetchpriority=high on the LCP element
+src\pages\store\HomePage.jsx
+  WARN 28a :93 lazy-loaded first image (likely LCP)
+  WARN 29 :110 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -inset-6 rounded-[2.5rΓÇª"> | fix: Solid or grained surface; elevation by lightness, shadows with offset and blur
+  WARN 29 :200 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -top-48 left-1/2 h-[40ΓÇª">
+  WARN 29 :201 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -right-24 top-32 h-72 ΓÇª">
+  WARN 29 :458 blurred orb: blur-3xl on a filled absolute element on <div class="pointer-events-none absolute -rΓÇª">
+src\components\AuthShell.jsx
+  WARN 29 :18 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -left-24 top-1/4 h-80 ΓÇª">
+  WARN 29 :19 blurred orb: blur-3xl on a filled absolute element on <div class="absolute -bottom-24 -right-24 hΓÇª">
+http://localhost:5173/
+  WARN 58 :1 [1440px] 86 words on one screen (from y=350) | fix: Close to the 80-word screen budget
+src\pages\auth\ForgotPasswordPage.jsx
+  WARN 70 :1 a script prints success ("Reset code sent if the accounΓÇª") with no request behind it | fix: No success state until the form posts somewhere; an empty data-endpoint and a handoff note
+src\pages\auth\VerifyEmailPage.jsx
+  WARN 70 :1 a script prints success ("We sent a 6-digit code to ${eΓÇª") with no request behind it
+http://localhost:5173/login
+  WARN 77 :1 [1440px] 0 sections, hero and footer included
+http://localhost:5173/register
+  WARN 77 :1 [1440px] 0 sections, hero and footer included
+sloplint: 0 FAIL, 5 REFLEX, 19 WARN across 40 file(s) and 6 URL(s).
+kept: links 9/9, fields 4/5 (1 dropped on record), handlers 28/28, headings 6/7 (1 dropped on record), figures 4/4; before 21 FAIL, 14 REFLEX, now 0 FAIL, 5 REFLEX
+compare: .hallmark\compare.html shows before and after side by side

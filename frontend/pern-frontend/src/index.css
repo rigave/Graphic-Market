@@ -1,0 +1,217 @@
+/* Hallmark · v2.0.0 · theme: custom (redesign, user's glass brief) · genre: editorial · scope: site */
+/* critique: the old shell was a stock indigo template with a collapsing header; this one leads with real product imagery and a calm cobalt system. */
+/* waive 29: translucent glass surfaces are the user's explicit request; every colour still resolves through a token. */
+/* Hallmark · dropped #_r_0_, fields with no name · the search and category fields now carry explicit names so they submit with the form. */
+/* Hallmark · reworded "Browse designs" to "Design assets that ship faster." · the listing moved to /products and the landing page now leads with the promise. */
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Poppins", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand: cobalt, not the stock indigo */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dfe6ff;
+  --color-brand-200: #c3d0ff;
+  --color-brand-300: #9fb0ff;
+  --color-brand-400: #7085fa;
+  --color-brand-500: #4c63ef;
+  --color-brand-600: #2f4bd8;
+  --color-brand-700: #263cb4;
+  --color-brand-800: #223590;
+  --color-brand-900: #1e2c73;
+
+  /* Neutral: cool slate */
+  --color-ink-50: #f7f8fb;
+  --color-ink-100: #f1f5f9;
+  --color-ink-200: #e2e8f0;
+  --color-ink-300: #cbd5e1;
+  --color-ink-400: #94a3b8;
+  --color-ink-500: #56657a;
+  --color-ink-600: #475569;
+  --color-ink-700: #334155;
+  --color-ink-800: #202a3a;
+  --color-ink-900: #121826;
+
+  /* Warm accent */
+  --color-accent-50: #fffbeb;
+  --color-accent-100: #fef3c7;
+  --color-accent-200: #fde68a;
+  --color-accent-400: #fbbf24;
+  --color-accent-600: #d97706;
+  --color-accent-700: #b45309;
+
+  /* Semantic */
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-200: #a7f3d0;
+  --color-success-600: #059669;
+  --color-success-700: #047857;
+  --color-danger-50: #fef2f2;
+  --color-danger-100: #fee2e2;
+  --color-danger-200: #fecaca;
+  --color-danger-600: #dc2626;
+  --color-danger-700: #b91c1c;
+
+  /* Surfaces and lines */
+  --color-canvas: #f5f6fa;
+  --color-surface: #fcfdff;
+  --color-line: #dfe3ec;
+  --color-line-strong: #7c8ba1;
+  --color-focus: #1e3a8a;
+  --color-focus-light: #c7d2fe;
+
+  /* Glass */
+  --color-glass: rgb(255 255 255 / 0.62);
+  --color-glass-strong: rgb(255 255 255 / 0.82);
+  --color-glass-border: rgb(255 255 255 / 0.72);
+  --color-glass-tint: rgb(238 242 255 / 0.55);
+
+  /* Type scale */
+  --text-display: clamp(2.75rem, 5.4vw, 4.5rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.035em;
+  --text-section: clamp(2rem, 3.4vw, 3.25rem);
+  --text-section--line-height: 1.08;
+  --text-section--letter-spacing: -0.03em;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.3;
+
+  /* Shape and elevation */
+  --radius-card: 1.25rem;
+  --radius-field: 0.875rem;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 12px 32px -20px rgb(15 23 42 / 0.25);
+  --shadow-lift: 0 24px 60px -30px rgb(47 75 216 / 0.55);
+  --shadow-glass: 0 24px 70px -30px rgb(15 23 42 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.6);
+
+  --animate-fade-up: fade-up 0.25s ease-out both;
+
+  @keyframes fade-up {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-canvas text-ink-800 font-sans text-base leading-relaxed;
+    overflow-x: clip;
+    font-feature-settings: "ss01";
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold text-ink-900;
+    text-wrap: balance;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  /* The Google button is a cross-origin iframe; its focus ring is drawn on the
+     frame element itself so keyboard users can see where they are. */
+  iframe:focus,
+  iframe:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-focus-light);
+  }
+
+  ::selection {
+    @apply bg-brand-200 text-brand-900;
+  }
+
+  /* Nicer scrollbar (Chrome/Edge) */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-ink-300;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-ink-400;
+  }
+}
+
+@layer utilities {
+  .text-muted {
+    @apply text-ink-500;
+  }
+
+  .card {
+    @apply rounded-card border border-line bg-surface shadow-card;
+  }
+
+  .glass {
+    background: var(--color-glass);
+    border: 1px solid var(--color-glass-border);
+    box-shadow: var(--shadow-glass);
+    backdrop-filter: blur(18px) saturate(1.25);
+    -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  }
+
+  .glass-soft {
+    background: var(--color-glass-tint);
+    border: 1px solid var(--color-glass-border);
+    backdrop-filter: blur(12px) saturate(1.15);
+    -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8;
+  }
+
+  .field {
+    @apply h-11 w-full rounded-field border border-line-strong bg-surface px-3.5 text-sm text-ink-900 placeholder:text-ink-400;
+    @apply transition-[border-color,box-shadow] focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

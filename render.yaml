@@ -1,0 +1,96 @@
+# Render blueprint for the Graphic Market API.
+# Create a new Blueprint from this repository and Render will prompt for the
+# values marked `sync: false`. See DEPLOYMENT.md for the full checklist.
+services:
+  - type: web
+    name: graphic-market-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    # --include=dev is explicit: NODE_ENV=production makes npm skip dev
+    # dependencies, and the Prisma CLI lives in devDependencies.
+    buildCommand: npm ci --include=dev && npm run prisma:deploy
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Neon: pooled URL for the app, direct URL for migrations.
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+
+      # Render generates and stores these on first deploy.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: OTP_SECRET
+        generateValue: true
+      - key: JWT_ACCESS_EXPIRES
+        value: 15m
+      - key: JWT_REFRESH_EXPIRES
+        value: 7d
+
+      # Frontend origin(s). CLIENT_URL is also used for OAuth redirects.
+      - key: CLIENT_URL
+        sync: false
+      - key: CORS_ORIGINS
+        value: ""
+
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false
+      - key: HF_TOKEN
+        value: ""
+      - key: AI_FREE_DAILY_LIMIT
+        value: 3
+      - key: AI_SUBSCRIBER_DAILY_LIMIT
+        value: 20
+
+      # Object storage for product files and avatars.
+      - key: ZATA_ENDPOINT
+        sync: false
+      - key: ZATA_REGION
+        value: us-east-1
+      - key: ZATA_ACCESS_KEY_ID
+        sync: false
+      - key: ZATA_SECRET_ACCESS_KEY
+        sync: false
+      - key: ZATA_BUCKET
+        sync: false
+
+      # Mailtrap is a development sandbox; production uses SendGrid.
+      - key: EMAIL_PROVIDER
+        value: sendgrid
+      - key: EMAIL_FROM
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: MAILTRAP_HOST
+        value: ""
+      - key: MAILTRAP_PORT
+        value: 2525
+      - key: MAILTRAP_USER
+        value: ""
+      - key: MAILTRAP_PASS
+        value: ""

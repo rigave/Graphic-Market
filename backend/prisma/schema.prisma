@@ -1,0 +1,170 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id              Int            @id @default(autoincrement())
+  name            String
+  email           String         @unique
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  avatar          String?
+  googleId        String?        @unique
+  password        String?
+  role            Role           @default(USER)
+  emailVerified   Boolean        @default(false)
+  emailVerifiedAt DateTime?
+  tokenVersion    Int            @default(0)
+  otps            Otp[]
+  products        Product[]      @relation("ProductCreator")
+  productEvents   ProductEvent[]
+  subscriptions   Subscription[]
+  payments        Payment[]
+  aiGenerations   AiGeneration[]
+}
+
+model Product {
+  id              Int             @id @default(autoincrement())
+  name            String
+  description     String
+  category        ProductCategory
+  price           Int             @default(0)
+  currency        String          @default("USD")
+  isPublished     Boolean         @default(false)
+  creatorId       Int
+  designFileKey   String
+  designFileName  String
+  designFileSize  Int
+  designFileType  String
+  previewImageKey String
+  viewCount       Int             @default(0)
+  downloadCount   Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  creator         User            @relation("ProductCreator", fields: [creatorId], references: [id])
+  events          ProductEvent[]
+
+  @@index([category])
+  @@index([isPublished])
+  @@index([creatorId])
+  @@index([downloadCount])
+}
+
+model ProductEvent {
+  id        Int              @id @default(autoincrement())
+  productId Int
+  userId    Int?
+  type      ProductEventType
+  createdAt DateTime         @default(now())
+  product   Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User?            @relation(fields: [userId], references: [id])
+
+  @@index([productId, createdAt])
+  @@index([type, createdAt])
+  @@index([userId])
+}
+
+model Subscription {
+  id               Int                @id @default(autoincrement())
+  userId           Int                @unique
+  planId           String
+  status           SubscriptionStatus @default(ACTIVE)
+  currentPeriodEnd DateTime
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  userId            Int
+  user              User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planId            String
+  amount            Int
+  currency          String        @default("INR")
+  status            PaymentStatus @default(CREATED)
+  razorpayOrderId   String        @unique
+  razorpayPaymentId String?       @unique
+  paidAt            DateTime?
+  createdAt         DateTime      @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model AiGeneration {
+  id        String   @id @default(cuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt    String
+  provider  String
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Otp {
+  id        String     @id @default(cuid())
+  userId    Int
+  purpose   OtpPurpose
+  codeHash  String
+  attempts  Int        @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime   @default(now())
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt])
+}
+
+model playing_with_neon {
+  id    Int    @id @default(autoincrement())
+  name  String
+  value Float? @db.Real
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum OtpPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+}
+
+enum ProductCategory {
+  UI_KITS
+  ICONS
+  ILLUSTRATIONS
+  MOCKUPS
+  TEMPLATES
+  FONTS
+  PHOTOSHOP_ACTIONS
+  BRANDING
+  SOCIAL_MEDIA
+  OTHER
+}
+
+enum ProductEventType {
+  VIEW
+  DOWNLOAD
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum PaymentStatus {
+  CREATED
+  PAID
+  FAILED
+}
