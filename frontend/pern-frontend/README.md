@@ -1,16 +1,46 @@
-# React + Vite
+# Graphic Market — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + Vite 8 + Tailwind CSS 4 single-page app. The API is a separate
+Express service (see [`../../DEPLOYMENT.md`](../../DEPLOYMENT.md)).
 
-Currently, two official plugins are available:
+## Local development
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+cp .env.example .env   # then set the values below
+npm run dev            # http://localhost:5173
+```
 
-## React Compiler
+The backend runs on `http://localhost:5000`; keep `VITE_API_URL` pointed there.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Environment variables
 
-## Expanding the Oxlint configuration
+| Variable | Example | Notes |
+| -------- | ------- | ----- |
+| `VITE_API_URL` | `http://localhost:5000/api` | Full API base URL, **including `/api`**, no trailing slash. |
+| `VITE_GOOGLE_CLIENT_ID` | `…apps.googleusercontent.com` | Must match the backend `GOOGLE_CLIENT_ID`. |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+Vite inlines these at build time, so a change requires a restart in development
+and a **redeploy** on Vercel.
+
+## Build
+
+```bash
+npm run build   # outputs dist/
+npm run preview # serves the production build locally
+npm run lint
+```
+
+## Deploy to Vercel
+
+1. Import the repository and set **Root Directory** to `frontend/pern-frontend`.
+2. Framework preset: **Vite**; build `npm run build`; output `dist`.
+3. Add `VITE_API_URL` (`https://graphic-market.onrender.com/api`) and
+   `VITE_GOOGLE_CLIENT_ID`
+   under **Settings → Environment Variables**.
+4. Deploy, then set the backend `CLIENT_URL` to the Vercel URL and allowlist that
+   origin in Google Cloud Console.
+5. Redeploy after any environment change.
+
+`vercel.json` in this folder adds the SPA rewrite (`/(.*)` → `/index.html`) so
+deep links survive a refresh, plus long-lived caching for hashed assets.

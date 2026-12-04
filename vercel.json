@@ -1,9 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "vite",
-  "installCommand": "cd frontend/pern-frontend && npm ci",
-  "buildCommand": "cd frontend/pern-frontend && npm run build",
-  "outputDirectory": "frontend/pern-frontend/dist",
   "rewrites": [
     {
       "source": "/(.*)",

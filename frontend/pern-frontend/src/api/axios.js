@@ -3,11 +3,21 @@ import { getAccessToken, setAccessToken, clearAccessToken } from "./tokenStore";
 
 const baseURL = import.meta.env.VITE_API_URL;
 
+// Vite inlines env vars at build time. A missing value means every request goes
+// to the frontend domain instead of the API, so make it loud in the console.
+if (!baseURL) {
+  console.error(
+    "[api] VITE_API_URL is not set. Add it in Vercel (Settings → Environment Variables) and redeploy.",
+  );
+}
+
 // Main client for all app requests. withCredentials sends the refresh cookie.
 export const api = axios.create({
   baseURL,
   withCredentials: true,
-  timeout: 15000,
+  // Render's free instances sleep when idle and can take ~50s to wake. A
+  // shorter timeout would make the first page load fail while the API boots.
+  timeout: 60000,
 });
 
 // Separate client for refresh, so a failed refresh doesn't trigger the interceptors again

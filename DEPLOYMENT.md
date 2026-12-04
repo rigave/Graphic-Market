@@ -35,7 +35,7 @@ ignored by `.gitignore`; only `.env.example` files should be committed.
    | `CLIENT_URL`         | `http://localhost:5173` for now (update in step 4)          |
    | `GOOGLE_CLIENT_ID`   | Google OAuth client ID                                      |
    | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret                                |
-   | `GOOGLE_REDIRECT_URI` | `https://YOUR-SERVICE.onrender.com/api/auth/google/callback` |
+   | `GOOGLE_REDIRECT_URI` | `https://graphic-market.onrender.com/api/auth/google/callback` |
    | `RAZORPAY_KEY_ID`    | Razorpay key ID                                             |
    | `RAZORPAY_KEY_SECRET` | Razorpay key secret                                        |
    | `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook secret                                |
@@ -53,9 +53,23 @@ ignored by `.gitignore`; only `.env.example` files should be committed.
    Render automatically. Leave `CORS_ORIGINS` blank unless you need extra
    origins; add Vercel preview URLs there later if required.
 
-3. Deploy. The build runs `npm ci` (which generates the Prisma client) and
-   `prisma migrate deploy`, so the schema is applied automatically.
-4. Confirm `https://YOUR-SERVICE.onrender.com/api/health` returns `{ "status": "ok" }`.
+3. Deploy. The build runs `npm ci --include=dev` (which generates the Prisma
+   client via `postinstall`) and `prisma migrate deploy`, so the schema is
+   applied automatically.
+4. Confirm `https://graphic-market.onrender.com/api/health` returns `{ "status": "ok" }`.
+
+> **Already created the service manually?** The blueprint does not change an
+> existing service. Set these in **Settings**:
+>
+> - Root Directory: `backend`
+> - Build Command: `npm ci --include=dev && npm run prisma:deploy`
+> - Start Command: `npm start`
+> - Health Check Path: `/api/health`
+> - Environment: `NODE_ENV=production` (required for `Secure` + `SameSite=None`
+>   cookies and `trust proxy`), plus the variables above.
+>
+> Push the latest code and redeploy; the multi-origin CORS, proxy handling, and
+> object-storage avatars live in this version of the backend.
 
 > **Database URLs:** keep `sslmode=require`. Do not add
 > `channel_binding=require` to `DIRECT_URL`; Prisma migrations fail with it.
@@ -68,19 +82,29 @@ ignored by `.gitignore`; only `.env.example` files should be committed.
 ## 3. Deploy the frontend on Vercel
 
 1. **Add New → Project** and import the same repository.
-2. Leave **Root Directory** empty. The committed `vercel.json` builds
-   `frontend/pern-frontend` and serves `dist`.
+2. Set **Root Directory** to `frontend/pern-frontend` (not `frontend`). That
+   folder contains the app's `package.json` and its own `vercel.json`, which
+   adds the SPA rewrite and cache headers.
+   Vercel detects **Vite** automatically: install runs with the default
+   `npm install`, build `npm run build`, output `dist`.
+   The `vercel.json` at the repository root only carries rewrites and headers.
+   Do **not** put `cd frontend/pern-frontend && …` commands there: with a Root
+   Directory configured, Vercel already runs every command inside that folder,
+   so a `cd` would look for `frontend/pern-frontend/frontend/pern-frontend`.
 3. Add environment variables for **Production** (and Preview if desired):
 
    | Variable                | Value                                        |
    | ----------------------- | -------------------------------------------- |
-   | `VITE_API_URL`          | `https://YOUR-SERVICE.onrender.com/api`      |
+   | `VITE_API_URL`          | `https://graphic-market.onrender.com/api`      |
    | `VITE_GOOGLE_CLIENT_ID` | Same value as the backend `GOOGLE_CLIENT_ID` |
 
-   `VITE_API_URL` must include `/api` and no trailing slash. Vite bakes these in
-   at build time, so redeploy after changing them.
+   `VITE_API_URL` must include `/api` and no trailing slash, e.g.
+   `https://graphic-market.onrender.com/api`. Vite bakes these in at build
+   time, so **redeploy after changing them** (Deployments → ⋯ → Redeploy).
 4. Deploy and copy the production URL, e.g.
    `https://graphic-market.vercel.app`.
+5. Deep links such as `/products/6` or `/admin/users` are served by the SPA
+   rewrite in `vercel.json`, so refreshing them does not 404.
 
 ---
 
@@ -88,24 +112,29 @@ ignored by `.gitignore`; only `.env.example` files should be committed.
 
 Back on Render, update and redeploy:
 
-- `CLIENT_URL` → the Vercel production URL.
-- `GOOGLE_REDIRECT_URI` → `https://YOUR-SERVICE.onrender.com/api/auth/google/callback`.
-- Optional: `CORS_ORIGINS` → comma-separated preview URLs if you want auth to
-  work on Vercel preview deployments.
+- `CLIENT_URL` → the Vercel production URL (no trailing slash).
+- `GOOGLE_REDIRECT_URI` → `https://graphic-market.onrender.com/api/auth/google/callback`.
+- Optional: `CORS_ORIGINS` → comma-separated extra origins (e.g. Vercel preview
+  URLs) if you want auth to work on preview deployments. `CLIENT_URL` also
+  accepts a comma-separated list; the first origin is used for OAuth redirects.
+
+The backend replies with CORS headers only to origins listed in `CLIENT_URL` /
+`CORS_ORIGINS`, and the refresh cookie is already `HttpOnly`, `Secure`, and
+`SameSite=None` when `NODE_ENV=production`.
 
 Then configure the third-party consoles:
 
 **Google Cloud Console → Credentials → OAuth client**
 
 - Authorized JavaScript origins: `https://graphic-market.vercel.app`
-- Authorized redirect URI: `https://YOUR-SERVICE.onrender.com/api/auth/google/callback`
+- Authorized redirect URI: `https://graphic-market.onrender.com/api/auth/google/callback`
 
 The app primarily uses Google Identity Services (ID token), which only needs
 the JavaScript origin. The redirect URI is used by the legacy redirect flow.
 
 **Razorpay → Webhooks**
 
-- URL: `https://YOUR-SERVICE.onrender.com/api/payments/webhook`
+- URL: `https://graphic-market.onrender.com/api/payments/webhook`
 - Secret: same value as `RAZORPAY_WEBHOOK_SECRET`
 - Events: `payment.captured`, `order.paid`, `payment.failed`
 
@@ -156,6 +185,20 @@ Non-secret values are set in `render.yaml`. The service also needs:
 
 `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `OTP_SECRET` are generated by the
 blueprint. `PORT` is provided by Render; do not set it.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause / fix |
+| ------- | ----------- |
+| CORS error in the browser console | `CLIENT_URL` on Render must match the Vercel origin **exactly**: `https://…`, no trailing slash. Add preview URLs to `CORS_ORIGINS`. The backend logs `[cors] blocked origin: …`. |
+| Requests go to the Vercel domain / `localhost` | `VITE_API_URL` was not set at build time. Add it in Vercel and **redeploy**; Vite inlines env vars during the build. |
+| Build fails with `cd: frontend/pern-frontend: No such file or directory` | A root `vercel.json` has `cd frontend/pern-frontend && …` commands while the Root Directory is already set. Remove the `cd` from `installCommand`/`buildCommand` and the `outputDirectory` prefix. |
+| 404 when refreshing `/products` or `/admin` | The SPA rewrite is missing. Confirm `vercel.json` exists in the configured Root Directory and contains the `/(.*)` → `/index.html` rewrite. |
+| First request takes ~50 s | Render free instances spin down when idle; the request wakes the service. Use a paid instance or a periodic ping. |
+| Login works, then drops after a refresh | Third-party cookies are blocked. Both services must be HTTPS (Render and Vercel are). For Safari or strict cookie settings, use custom domains so the frontend and API are same-site. |
+| Email never arrives | `EMAIL_PROVIDER=sendgrid` requires a verified `EMAIL_FROM` sender and `SENDGRID_API_KEY`. Mailtrap does not deliver real mail. |
 
 ---
 
