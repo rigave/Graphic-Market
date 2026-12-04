@@ -193,6 +193,7 @@ blueprint. `PORT` is provided by Render; do not set it.
 | Symptom | Cause / fix |
 | ------- | ----------- |
 | CORS error in the browser console | `CLIENT_URL` on Render must match the Vercel origin **exactly**: `https://…`, no trailing slash. Add preview URLs to `CORS_ORIGINS`. The backend logs `[cors] blocked origin: …`. |
+| Login returns **405 Method Not Allowed** and `/products` shows "No products found" | `VITE_API_URL` is missing from the production build, so requests hit `https://…vercel.app/api/…`. Vercel serves `index.html` for `GET` (200 HTML → empty list) and returns **405** for `POST`. Set `VITE_API_URL` under **Production** env vars and redeploy. |
 | Requests go to the Vercel domain / `localhost` | `VITE_API_URL` was not set at build time. Add it in Vercel and **redeploy**; Vite inlines env vars during the build. |
 | Build fails with `cd: frontend/pern-frontend: No such file or directory` | A root `vercel.json` has `cd frontend/pern-frontend && …` commands while the Root Directory is already set. Remove the `cd` from `installCommand`/`buildCommand` and the `outputDirectory` prefix. |
 | 404 when refreshing `/products` or `/admin` | The SPA rewrite is missing. Confirm `vercel.json` exists in the configured Root Directory and contains the `/(.*)` → `/index.html` rewrite. |
