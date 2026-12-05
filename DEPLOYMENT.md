@@ -138,6 +138,45 @@ the JavaScript origin. The redirect URI is used by the legacy redirect flow.
 - Secret: same value as `RAZORPAY_WEBHOOK_SECRET`
 - Events: `payment.captured`, `order.paid`, `payment.failed`
 
+> **Test and Live are separate dashboards.** A webhook created in Test Mode
+> only receives test payments, and its secret does not validate live events.
+> Create the webhook again after switching to Live Mode.
+
+### Going live with Razorpay
+
+The "Test Mode" ribbon in Checkout is shown whenever the browser receives a
+`rzp_test_…` key. The frontend reads the key from
+`POST /api/payments/order`, so no frontend rebuild is needed — only the backend
+keys change.
+
+1. **Activate the account.** Razorpay Dashboard → Account & Settings →
+   Business profile / Bank account / Documents. Live keys cannot be generated
+   until KYC is approved. Add `https://graphic-market.vercel.app` as the
+   website during activation.
+2. **Generate live keys.** Switch the dashboard to **Live Mode** → Account &
+   Settings → API Keys → **Generate Live Key**. Copy the `rzp_live_…` key ID and
+   the secret (shown once).
+3. **Update Render** (Environment → save → redeploy):
+
+   ```text
+   RAZORPAY_KEY_ID=rzp_live_…
+   RAZORPAY_KEY_SECRET=…
+   ```
+
+   Set **both**. A live key ID with a test secret (or the reverse) makes order
+   creation or signature verification fail.
+4. **Create the live webhook.** Live Mode → Account & Settings → Webhooks → Add
+   the URL above, select the three events, and set a signing secret. Put that
+   secret in Render as `RAZORPAY_WEBHOOK_SECRET` (replace the test secret).
+5. **Enable automatic capture.** Account & Settings → Payment capture →
+   Automatic. Otherwise payments stay `authorized` until captured manually.
+6. **Verify.** Open Pricing while logged in; Checkout should open without the
+   red Test Mode ribbon. Make one real payment, confirm the subscription
+   activates, then refund it from the Razorpay dashboard if desired.
+
+Test-mode orders left in the `Payment` table are harmless; they simply never
+become payable in live mode.
+
 **Cloudflare / Zata / SendGrid** need no callback URLs, only the keys above.
 
 ---
@@ -166,7 +205,9 @@ The script uploads each local avatar and updates the user row to
 3. Log in, refresh the page, and confirm the session survives (refresh cookie).
 4. Upload an avatar and confirm it renders after a Render restart/redeploy.
 5. Run an AI generation (free quota) and check the image appears.
-6. Complete a Razorpay test payment and confirm the subscription activates.
+6. Complete a Razorpay payment (test keys first, live keys after activation) and
+   confirm the subscription activates. With live keys, Checkout must not show
+   the red Test Mode ribbon.
 7. Open `/admin` with an admin account and verify the tables at mobile and
    desktop widths.
 
