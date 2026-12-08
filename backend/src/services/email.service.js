@@ -38,7 +38,7 @@ export const sendOtpEmail = ({ to, name, code, purpose }) => {
 
   const html = `
     <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">
-      <h2 style="color:#4f46e5">Design Store</h2>
+      <h2 style="color:#4f46e5">MG World</h2>
       <p>Hi ${name},</p>
       <p>${intro}</p>
       <p style="font-size:32px;letter-spacing:8px;font-weight:bold;background:#f1f5f9;padding:16px;text-align:center;border-radius:8px">

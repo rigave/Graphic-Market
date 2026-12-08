@@ -1,4 +1,4 @@
-# Render blueprint for the Graphic Market API.
+# Render blueprint for the MG World API.
 # Create a new Blueprint from this repository and Render will prompt for the
 # values marked `sync: false`. See DEPLOYMENT.md for the full checklist.
 services:

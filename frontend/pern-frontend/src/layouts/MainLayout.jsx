@@ -7,7 +7,6 @@ import {
   useNavigate,
 } from "react-router-dom";
 import {
-  Sparkles,
   LogOut,
   LayoutDashboard,
   Menu,
@@ -63,14 +62,16 @@ export default function MainLayout() {
         <div className="container-page flex h-16 items-center justify-between gap-3">
           <Link
             to="/"
-            className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+            aria-label="MG World home"
+            className="flex min-w-0 items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
           >
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-600 text-surface shadow-sm">
-              <Sparkles className="h-[18px] w-[18px]" />
-            </span>
-            <span className="truncate text-[15px] font-semibold tracking-tight text-ink-900">
-              Design Store
-            </span>
+            <img
+              src="/brand-logo.svg"
+              alt="MG World"
+              width={350}
+              height={100}
+              className="h-9 w-auto shrink-0 sm:h-11"
+            />
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
@@ -245,13 +246,18 @@ export default function MainLayout() {
       <footer className="mt-16 border-t border-line bg-surface">
         <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="sm:col-span-2">
-            <Link to="/" className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-600 text-surface shadow-sm">
-                <Sparkles className="h-[18px] w-[18px]" />
-              </span>
-              <span className="text-[15px] font-semibold tracking-tight text-ink-900">
-                Design Store
-              </span>
+            <Link
+              to="/"
+              aria-label="MG World home"
+              className="inline-flex items-center"
+            >
+              <img
+                src="/brand-logo.svg"
+                alt="MG World"
+                width={350}
+                height={100}
+                className="h-11 w-auto"
+              />
             </Link>
             <p className="mt-4 max-w-sm text-sm text-ink-500">
               Templates, icons and AI-generated visuals for teams that need to
@@ -308,7 +314,7 @@ export default function MainLayout() {
 
         <div className="border-t border-line">
           <div className="container-page flex flex-col gap-2 py-5 text-xs text-ink-500 sm:flex-row sm:items-center sm:justify-between">
-            <p>© {YEAR} Design Store.</p>
+            <p>© {YEAR} MG World.</p>
             <p>Prices in Indian rupees, taxes included where applicable.</p>
           </div>
         </div>

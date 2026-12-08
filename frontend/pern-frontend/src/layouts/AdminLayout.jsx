@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Package,
   Users,
-  Sparkles,
   ArrowLeft,
   LogOut,
 } from "lucide-react";
@@ -34,13 +33,18 @@ export default function AdminLayout() {
         <div className="flex h-16 items-center justify-between px-5">
           <Link
             to="/admin"
-            className="flex items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+            aria-label="MG World admin"
+            className="flex min-w-0 items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-surface shadow-sm">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-semibold tracking-tight text-ink-900">
-              Admin Panel
+            <img
+              src="/brand-logo.svg"
+              alt="MG World"
+              width={350}
+              height={100}
+              className="h-8 w-auto shrink-0"
+            />
+            <span className="rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand-700">
+              Admin
             </span>
           </Link>
 

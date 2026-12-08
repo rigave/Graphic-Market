@@ -155,7 +155,7 @@ function PersonalInfo({ profile, onSaved }) {
           Personal information
         </h2>
         <p className="mt-0.5 text-sm text-ink-500">
-          This is how you appear across Design Store.
+          This is how you appear across MG World.
         </p>
       </div>
 

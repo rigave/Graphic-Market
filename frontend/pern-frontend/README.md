@@ -1,4 +1,4 @@
-# Graphic Market — Frontend
+# MG World - Frontend
 
 React 19 + Vite 8 + Tailwind CSS 4 single-page app. The API is a separate
 Express service (see [`../../DEPLOYMENT.md`](../../DEPLOYMENT.md)).

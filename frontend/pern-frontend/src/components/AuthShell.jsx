@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Sparkles, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 const YEAR = new Date().getFullYear();
 
@@ -21,12 +21,19 @@ export default function AuthShell({ title, subtitle, children, footer }) {
 
         <Link
           to="/"
-          className="relative flex w-fit items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
+          aria-label="MG World home"
+          className="relative flex w-fit items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink-900"
         >
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface/10 backdrop-blur">
-            <Sparkles className="h-[18px] w-[18px]" />
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white p-1.5 shadow-sm">
+            <img
+              src="/favicon.svg"
+              alt=""
+              width={512}
+              height={512}
+              className="h-full w-full"
+            />
           </span>
-          <span className="font-semibold tracking-tight">Design Store</span>
+          <span className="text-lg font-semibold tracking-tight">MG World</span>
         </Link>
 
         <div className="relative max-w-sm">
@@ -43,7 +50,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
           </ul>
         </div>
 
-        <p className="relative text-xs text-surface/40">© {YEAR} Design Store</p>
+        <p className="relative text-xs text-surface/40">© {YEAR} MG World.</p>
       </div>
 
       {/* Form panel */}
@@ -51,14 +58,16 @@ export default function AuthShell({ title, subtitle, children, footer }) {
         <div className="w-full max-w-sm motion-safe:animate-fade-up">
           <Link
             to="/"
-            className="mb-8 flex w-fit items-center gap-2 rounded-xl lg:hidden"
+            aria-label="MG World home"
+            className="mb-8 flex w-fit items-center rounded-xl lg:hidden"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-brand-600 text-surface">
-              <Sparkles className="h-4 w-4" />
-            </span>
-            <span className="font-semibold tracking-tight text-ink-900">
-              Design Store
-            </span>
+            <img
+              src="/brand-logo.svg"
+              alt="MG World"
+              width={350}
+              height={100}
+              className="h-9 w-auto"
+            />
           </Link>
 
           <h1 className="text-2xl font-semibold tracking-tight text-ink-900">

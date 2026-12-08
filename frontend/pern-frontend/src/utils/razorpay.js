@@ -42,7 +42,7 @@ export async function startSubscription({ planId, user }) {
       order_id: order.orderId,
       amount: order.amount,
       currency: order.currency,
-      name: "Graphic Market",
+      name: "MG World",
       description: order.planName,
       prefill: { name: user?.name, email: user?.email },
       theme: { color: "#4f46e5" },
