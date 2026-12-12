@@ -183,7 +183,7 @@ export const createProduct = asyncHandler(async (req, res) => {
     .json({ success: true, data: await serializeProduct(product, true) });
 });
 
-// Multipart variant: accepts designFile + previewFile and streams them to Zata.
+// Multipart variant: accepts designFile + previewFile and streams them to R2.
 // The temp files are removed after the response by the upload middleware.
 export const createProductWithFiles = asyncHandler(async (req, res) => {
   const designFile = req.files?.designFile?.[0];
@@ -290,7 +290,7 @@ export const updateProduct = asyncHandler(async (req, res) => {
     include: productInclude,
   });
 
-  // Remove replaced files from Zata (best effort)
+  // Remove replaced files from R2 (best effort)
   const stale = [];
   if (data.designFileKey && data.designFileKey !== existing.designFileKey)
     stale.push(existing.designFileKey);

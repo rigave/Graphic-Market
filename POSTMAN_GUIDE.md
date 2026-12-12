@@ -22,7 +22,7 @@ This guide walks you through testing the backend with the included Postman colle
    npm install
    npx prisma generate
    ```
-4. A working `.env` with `DATABASE_URL`, `DIRECT_URL`, JWT secrets, Zata keys, and Google keys.
+4. A working `.env` with `DATABASE_URL`, `DIRECT_URL`, JWT secrets, R2 keys, and Google keys.
 5. Database migrations applied:
    ```bash
    npx prisma migrate dev
@@ -202,7 +202,7 @@ The product CRUD tests work with fake storage keys; you do **not** need real fil
 
 ### Option A — One multipart request (easiest)
 
-Use this for preview images and moderate design files. The server writes the files to a temp folder, streams them to Zata, and deletes the temp files afterward.
+Use this for preview images and moderate design files. The server writes the files to a temp folder, streams them to Cloudflare R2, and deletes the temp files afterward.
 
 1. Log in as an admin.
 2. Open `09 - Manual / optional` → **Create product with files (multipart, select files)**.
@@ -231,7 +231,7 @@ Limits: design file 500 MB, preview 10 MB. Accepted design types are PDF, ZIP, P
 
 ### Option B — Presigned uploads
 
-Use this if you want the browser to upload directly to Zata and skip the API server for large files.
+Use this if you want the browser to upload directly to R2 and skip the API server for large files.
 
 1. Run `04 - Admin products` → **Get design upload URL**.
    - Saves `designKey` and `designUploadUrl`.
@@ -379,7 +379,7 @@ Run `GET /products?search=%27%20OR%201%3D1--` with a user token. Expect `200` wi
 | `400 Unsupported file type` on multipart | MIME not in the allowed list | Use PDF/ZIP/PNG/JPEG/SVG/PSD/PS/AI for `designFile`, PNG/JPEG/WebP for `previewFile`. |
 | `400 Unexpected file field` on multipart | Field name is not `designFile` or `previewFile` | Rename the form-data keys. |
 | S3 `403` on upload | `Content-Type` mismatch or expired presigned URL | Match the signed content type; regenerate the URL. |
-| Browser upload blocked by CORS | Zata bucket CORS does not allow `PUT` from `http://localhost:5173` | Add the frontend origin to the bucket CORS policy. Postman bypasses CORS. |
+| Browser upload blocked by CORS | The R2 bucket CORS policy does not allow `PUT` from `http://localhost:5173` | Add the frontend origin to the bucket CORS policy. Postman bypasses CORS. |
 | First request is slow | Neon cold start | Retry once. |
 | `ECONNREFUSED` | Backend not running | `cd backend && npm run dev`. |
 | `P1001` / DB connection error | Wrong `DATABASE_URL` or Neon paused | Check `.env`; wake the Neon project. |

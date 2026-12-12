@@ -2092,7 +2092,7 @@
             }
           ],
           "response": [],
-          "description": "Cleanup for the multipart request at the top of this folder. Also removes the uploaded objects from Zata."
+          "description": "Cleanup for the multipart request at the top of this folder. Also removes the uploaded objects from Cloudflare R2."
         }
       ]
     }

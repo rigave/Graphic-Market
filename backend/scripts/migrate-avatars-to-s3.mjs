@@ -1,6 +1,6 @@
 // One-off migration: move legacy local avatars to object storage so they
 // survive Render deploys. Run once from the backend directory with production
-// DATABASE_URL/ZATA_* values:
+// DATABASE_URL/R2_* values:
 //
 //   npm run avatars:migrate
 //

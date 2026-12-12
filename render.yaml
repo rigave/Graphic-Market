@@ -67,16 +67,16 @@ services:
       - key: AI_SUBSCRIBER_DAILY_LIMIT
         value: 20
 
-      # Object storage for product files and avatars.
-      - key: ZATA_ENDPOINT
+      # Cloudflare R2 for product files and avatars.
+      - key: R2_ACCOUNT_ID
         sync: false
-      - key: ZATA_REGION
-        value: us-east-1
-      - key: ZATA_ACCESS_KEY_ID
+      - key: R2_ACCESS_KEY_ID
         sync: false
-      - key: ZATA_SECRET_ACCESS_KEY
+      - key: R2_SECRET_ACCESS_KEY
         sync: false
-      - key: ZATA_BUCKET
+      - key: R2_BUCKET
+        sync: false
+      - key: R2_PUBLIC_BASE_URL
         sync: false
 
       # Mailtrap is a development sandbox; production uses SendGrid.

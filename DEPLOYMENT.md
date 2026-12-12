@@ -39,12 +39,13 @@ ignored by `.gitignore`; only `.env.example` files should be committed.
    | `RAZORPAY_KEY_ID`    | Razorpay key ID                                             |
    | `RAZORPAY_KEY_SECRET` | Razorpay key secret                                        |
    | `RAZORPAY_WEBHOOK_SECRET` | Razorpay webhook secret                                |
-   | `CF_ACCOUNT_ID`      | Cloudflare account ID                                       |
+   | `CF_ACCOUNT_ID`      | Cloudflare account ID (Workers AI + R2)                     |
    | `CF_API_TOKEN`       | Cloudflare Workers AI token                                 |
-   | `ZATA_ENDPOINT`      | S3-compatible endpoint                                      |
-   | `ZATA_ACCESS_KEY_ID` | Object storage access key                                   |
-   | `ZATA_SECRET_ACCESS_KEY` | Object storage secret                                   |
-   | `ZATA_BUCKET`        | Object storage bucket                                       |
+   | `R2_ACCOUNT_ID`      | Cloudflare account ID that owns the R2 bucket               |
+   | `R2_ACCESS_KEY_ID`   | R2 API token access key ID                                  |
+   | `R2_SECRET_ACCESS_KEY` | R2 API token secret                                       |
+   | `R2_BUCKET`          | R2 bucket name                                              |
+   | `R2_PUBLIC_BASE_URL` | Optional public domain; leave blank to sign every URL        |
    | `EMAIL_PROVIDER`     | `sendgrid`                                                  |
    | `EMAIL_FROM`         | Verified sender, e.g. `MG World <no-reply@domain.com>`      |
    | `SENDGRID_API_KEY`   | SendGrid API key                                            |
@@ -177,15 +178,74 @@ keys change.
 Test-mode orders left in the `Payment` table are harmless; they simply never
 become payable in live mode.
 
-**Cloudflare / Zata / SendGrid** need no callback URLs, only the keys above.
+> The merchant name and logo inside Checkout come from the Razorpay business
+> profile, not from code. Dashboard → Account & Settings → Business profile →
+> set the name to **MG World** and upload a square logo (PNG/JPG, ≥ 256 px).
+
+**Cloudflare (Workers AI and R2) / SendGrid** need no callback URLs, only the
+keys above.
 
 ---
 
-## 5. Migrate existing avatars (one time)
+## 5. Cloudflare R2 storage
+
+Product files and avatars are stored in Cloudflare R2 (S3-compatible). No
+database change is needed: rows store object keys, not URLs.
+
+> **Set the `R2_*` variables on Render before deploying this change.** The API
+> validates them at boot and exits if any are missing, so a deploy that lands
+> first would take production down.
+
+1. **Create the bucket.** Cloudflare dashboard → R2 → Create bucket. Put the
+   name in `R2_BUCKET`.
+2. **Create an R2 API token.** R2 → Manage R2 API Tokens → Create API token →
+   permission **Object Read & Write**. Use its Access Key ID and Secret Access
+   Key as `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`. `CF_API_TOKEN` (Workers
+   AI) cannot sign S3 requests.
+3. **Set the account ID.** `R2_ACCOUNT_ID` is the account that owns the bucket;
+   the endpoint is derived as `https://<account>.r2.cloudflarestorage.com` and
+   the region is `auto`.
+4. **Browser uploads need CORS.** R2 → bucket → Settings → CORS policy:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://graphic-market.vercel.app", "http://localhost:5173"],
+       "AllowedMethods": ["PUT", "GET", "HEAD"],
+       "AllowedHeaders": ["*"],
+       "ExposeHeaders": ["ETag"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
+   Without this rule the admin form's direct-to-bucket upload fails even though
+   the same request works in Postman (which ignores CORS).
+5. **Public previews (optional).** With `R2_PUBLIC_BASE_URL` blank, every image
+   URL is signed and expires after an hour — the same behaviour as before.
+   Pointing it at a custom domain or `r2.dev` URL makes previews and avatars
+   permanent and cacheable, but a public bucket exposes *every* object,
+   including design ZIPs. Prefer a second public bucket if you want stable
+   image URLs without exposing downloads.
+6. **Copy existing objects.** The old Zata bucket still holds the current files.
+   Uncomment its `ZATA_*` block in `backend/.env`, then:
+
+   ```bash
+   cd backend
+   npm run storage:migrate -- --dry-run
+   npm run storage:migrate
+   ```
+
+   Object keys are preserved, so existing products keep their previews and
+   downloads.
+
+---
+
+## 6. Migrate existing avatars (one time)
 
 Older avatars were stored as local files (`/uploads/avatars/...`), which do not
 exist on Render. New uploads already go to object storage. To move existing
-ones, run this locally with the **production** `DATABASE_URL` and `ZATA_*`
+ones, run this locally with the **production** `DATABASE_URL` and `R2_*`
 values in `backend/.env`:
 
 ```bash
@@ -198,7 +258,7 @@ The script uploads each local avatar and updates the user row to
 
 ---
 
-## 6. Post-deploy smoke test
+## 7. Post-deploy smoke test
 
 1. Open the Vercel URL. Home, Products, Pricing and a product detail page render.
 2. Register a new account and confirm the verification email arrives.
@@ -213,6 +273,34 @@ The script uploads each local avatar and updates the user row to
 
 ---
 
+## Branding (MG World)
+
+The public brand is **MG World**. The service names stay `graphic-market-api`,
+`graphic-market.onrender.com`, and `graphic-market.vercel.app` so existing CORS,
+OAuth, webhook, and env values keep working — renaming infrastructure is a
+separate task.
+
+| Asset | Path |
+| ----- | ---- |
+| Full logo lockup (header, footer, auth, admin) | `frontend/pern-frontend/public/brand-logo.svg` |
+| Browser tab / PWA icon | `frontend/pern-frontend/public/favicon.svg` |
+| Page title, description, Open Graph, theme color | `frontend/pern-frontend/index.html` |
+| Email header | `backend/src/services/email.service.js` |
+| Checkout name (plus dashboard business name) | `frontend/pern-frontend/src/utils/razorpay.js` |
+
+Vite copies `public/` into `dist/`, so the logo and favicon ship on the next
+Vercel build. Browsers cache favicons aggressively — hard-refresh or open the
+site in a new tab after deploying.
+
+Outside the code, also set:
+
+- Razorpay Dashboard → Business profile name and logo → **MG World**.
+- Google Cloud Console → OAuth consent screen → app name → **MG World**.
+- `EMAIL_FROM="MG World <no-reply@yourdomain.com>"` on Render (sendgrid requires
+  the sender domain to be verified).
+
+---
+
 ## Render environment variables (reference)
 
 Non-secret values are set in `render.yaml`. The service also needs:
@@ -220,8 +308,9 @@ Non-secret values are set in `render.yaml`. The service also needs:
 `DATABASE_URL`, `DIRECT_URL`, `CLIENT_URL`, `CORS_ORIGINS`, `GOOGLE_CLIENT_ID`,
 `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `RAZORPAY_KEY_ID`,
 `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`, `CF_ACCOUNT_ID`,
-`CF_API_TOKEN`, `HF_TOKEN` (optional), `ZATA_ENDPOINT`, `ZATA_ACCESS_KEY_ID`,
-`ZATA_SECRET_ACCESS_KEY`, `ZATA_BUCKET`, `EMAIL_PROVIDER`, `EMAIL_FROM`,
+`CF_API_TOKEN`, `HF_TOKEN` (optional), `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`,
+`R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` (optional),
+`EMAIL_PROVIDER`, `EMAIL_FROM`,
 `SENDGRID_API_KEY` (or the `MAILTRAP_*` values for development).
 
 `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, and `OTP_SECRET` are generated by the
@@ -241,6 +330,10 @@ blueprint. `PORT` is provided by Render; do not set it.
 | First request takes ~50 s | Render free instances spin down when idle; the request wakes the service. Use a paid instance or a periodic ping. |
 | Login works, then drops after a refresh | Third-party cookies are blocked. Both services must be HTTPS (Render and Vercel are). For Safari or strict cookie settings, use custom domains so the frontend and API are same-site. |
 | Email never arrives | `EMAIL_PROVIDER=sendgrid` requires a verified `EMAIL_FROM` sender and `SENDGRID_API_KEY`. Mailtrap does not deliver real mail. |
+| Upload to R2 fails with **403** in the browser only | The bucket CORS policy is missing the frontend origin or `PUT`. See the R2 section above. |
+| Large product upload stalls or reports `ECONNRESET` | Slow upstream links reset long requests. The backend splits files over 5 MB into multipart parts and retries each part five times; a persistent failure means the connection is being blocked, not throttled. |
+| R2 returns `SignatureDoesNotMatch` or `InvalidAccessKeyId` | Keys came from a Cloudflare API token instead of an R2 token, or `R2_ACCOUNT_ID` names a different account than the bucket. |
+| Images break after ~1 hour | Preview URLs are signed and expire. Set `R2_PUBLIC_BASE_URL` or refresh the page to mint new URLs. |
 
 ---
 
@@ -257,7 +350,7 @@ blueprint. `PORT` is provided by Render; do not set it.
   webhooks automatically. Use a paid instance for production traffic.
 - **Database:** Neon free tier also suspends compute. The API retries the first
   connection on boot.
-- **Avatars:** now stored in Zata, so no Render persistent disk is required.
-  Product files were already stored there.
+- **Avatars:** now stored in Cloudflare R2, so no Render persistent disk is
+  required. Product files were already stored there.
 - **Migrations** run during the Render build. If a migration fails, the deploy
   is stopped before the new process starts.
